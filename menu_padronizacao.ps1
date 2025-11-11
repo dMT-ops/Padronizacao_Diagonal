@@ -1,3 +1,5 @@
+# Script para criar todo o sistema localmente
+$scriptContent = @'
 # menu_padronizacao.ps1
 # Sistema de Padronização Remota - Diagonal
 
@@ -606,3 +608,43 @@ if (-not $isAdmin) {
 }
 
 Show-MainMenu
+'@
+
+# Criar o arquivo principal
+$scriptContent | Out-File -FilePath "menu_padronizacao.ps1" -Encoding UTF8
+
+# Criar arquivo de máquinas exemplo
+"# Adicione os IPs das máquinas abaixo (um por linha)`n# Exemplo:`n# 192.168.1.100`n# 192.168.1.101" | Out-File -FilePath "maquinas.txt" -Encoding UTF8
+
+# Criar script de inicialização
+$starterContent = @'
+# ExecutarSistema.ps1
+Write-Host "=== SISTEMA DE PADRONIZAÇÃO DIAGONAL ===" -ForegroundColor Cyan
+Write-Host "Inicializando..." -ForegroundColor Yellow
+
+if (-not (Test-Path "menu_padronizacao.ps1")) {
+    Write-Host "ERRO: Arquivo principal não encontrado!" -ForegroundColor Red
+    pause
+    exit 1
+}
+
+# Verificar política de execução
+try {
+    Get-ExecutionPolicy -Scope CurrentUser
+} catch {
+    Write-Host "Habilitando execução de scripts..." -ForegroundColor Yellow
+    Set-ExecutionPolicy RemoteSigned -Scope Process -Force
+}
+
+Write-Host "Iniciando sistema principal..." -ForegroundColor Green
+.\menu_padronizacao.ps1
+'@
+
+$starterContent | Out-File -FilePath "ExecutarSistema.ps1" -Encoding UTF8
+
+Write-Host "Sistema criado com sucesso!" -ForegroundColor Green
+Write-Host "Arquivos criados:" -ForegroundColor Yellow
+Write-Host "- menu_padronizacao.ps1 (Script principal)" -ForegroundColor White
+Write-Host "- maquinas.txt (Lista de máquinas - edite com os IPs)" -ForegroundColor White
+Write-Host "- ExecutarSistema.ps1 (Inicializador)" -ForegroundColor White
+Write-Host "`nExecute o sistema com: .\ExecutarSistema.ps1" -ForegroundColor Cyan
